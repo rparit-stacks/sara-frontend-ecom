@@ -3868,6 +3868,23 @@ export const logsApi = {
   getRca: (id: number) => fetchApi<IncidentRca>(`/api/admin/system-health/rca/${id}`),
   analyzeRca: (service: string, minutes: number) =>
     fetchApi<IncidentRca>('/api/admin/system-health/rca/analyze', { method: 'POST', body: JSON.stringify({ service, minutes }) }),
+  listDbSnapshots: () =>
+    fetchApi<{ name: string; sizeBytes: number; createdAt: string }[]>('/api/admin/system-health/db-snapshots'),
+  downloadDbSnapshot: async (name: string) => {
+    const response = await fetch(`${API_BASE_URL}/api/admin/system-health/db-snapshots/${encodeURIComponent(name)}/download`, {
+      headers: { Authorization: `Bearer ${localStorage.getItem('adminToken') || ''}` },
+    });
+    if (!response.ok) throw new Error(response.status === 403 ? 'Only the main admin can download snapshots' : 'Download failed');
+    const blob = await response.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
+  },
   getVisitors: (hours = 24) => fetchApi<LiveVisitors>(`/api/admin/system-health/visitors?hours=${hours}`),
   getVpsHealth: () => fetchApi<VpsHealth>('/api/admin/system-health/vps'),
   getVpsHistory: (hours = 24) => fetchApi<VpsHistory>(`/api/admin/system-health/vps/history?hours=${hours}`),
