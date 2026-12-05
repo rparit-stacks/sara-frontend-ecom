@@ -103,14 +103,12 @@ import MaintenancePlan from "./pages/admin/MaintenancePlan";
 import PortalGuard from "./components/portal/PortalGuard";
 import PortalHome from "./pages/portal/PortalHome";
 import ClientWorkspacePreview from "./pages/portal/ClientWorkspacePreview";
-import PortalMessages from "./pages/portal/PortalMessages";
 import PortalActivity from "./pages/portal/PortalActivity";
 import PortalFiles from "./pages/portal/PortalFiles";
 import PortalProfile from "./pages/portal/PortalProfile";
 import PortalSettings from "./pages/portal/PortalSettings";
 import PortalThreads from "./pages/portal/PortalThreads";
-import PortalInvoices from "./pages/portal/PortalInvoices";
-import PortalPaymentHistory from "./pages/portal/PortalPaymentHistory";
+import PortalPayments from "./pages/portal/PortalPayments";
 import PortalAdminDashboard from "./pages/portal/admin/AdminDashboard";
 import AdminClientWorkspacePreview from "./pages/portal/admin/AdminClientWorkspacePreview";
 import PortalAdminInquiries from "./pages/portal/admin/AdminInquiries";
@@ -266,7 +264,7 @@ const App = () =>
           <Route path="/portal/projects/:code" element={<PortalGuard><RedirectToClientWorkspaceProject /></PortalGuard>} />
           <Route path="/portal/workspace" element={<PortalGuard><Navigate to="/portal" replace /></PortalGuard>} />
           <Route path="/portal/quotation" element={<PortalGuard><Navigate to="/portal" replace /></PortalGuard>} />
-          <Route path="/portal/messages" element={<PortalGuard><PortalMessages /></PortalGuard>} />
+          <Route path="/portal/messages" element={<PortalGuard><Navigate to="/portal/workspace-preview" replace /></PortalGuard>} />
           <Route path="/portal/activity" element={<PortalGuard><PortalActivity /></PortalGuard>} />
           <Route path="/portal/files" element={<PortalGuard><PortalFiles /></PortalGuard>} />
           <Route path="/portal/profile" element={<PortalGuard><PortalProfile /></PortalGuard>} />
@@ -276,8 +274,8 @@ const App = () =>
           <Route path="/portal/brief" element={<PortalGuard><Navigate to="/portal" replace /></PortalGuard>} />
           <Route path="/portal/moodboards" element={<PortalGuard><Navigate to="/portal" replace /></PortalGuard>} />
           <Route path="/portal/pins" element={<PortalGuard><Navigate to="/portal" replace /></PortalGuard>} />
-          <Route path="/portal/invoices" element={<PortalGuard><PortalInvoices /></PortalGuard>} />
-          <Route path="/portal/payment-history" element={<PortalGuard><PortalPaymentHistory /></PortalGuard>} />
+          <Route path="/portal/invoices" element={<PortalGuard><PortalPayments key="invoices" /></PortalGuard>} />
+          <Route path="/portal/payment-history" element={<PortalGuard><PortalPayments key="history" initialTab="history" /></PortalGuard>} />
 
           {/* Manufacturing Portal — ADMIN side (store admin auth + portal access flag) */}
           <Route path="/portal-admin" element={<ProtectedPortalAdminRoute><PortalAdminDashboard /></ProtectedPortalAdminRoute>} />

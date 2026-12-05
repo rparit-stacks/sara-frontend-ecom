@@ -318,3 +318,12 @@
   position: relative;
   z-index: 1;
 }
+
+/* The site styles h1-h3 in a cursive script; inside the portal they must read as plain headings. */
+.portal-root h1,
+.portal-root h2 {
+  font-family: 'Playfair Display', serif;
+}
+.portal-root h3 {
+  font-family: 'Inter', sans-serif;
+}

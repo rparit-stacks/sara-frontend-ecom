@@ -259,7 +259,7 @@ function buildFromAggregate(data: PortalAggregateDto): {
 
   data.projects.forEach((p) => {
     if (!p.updatedAt) return;
-    const title = p.title?.trim() || 'Untitled project';
+    const title = portalProjectName(p);
     activities.push({
       id: `stage-${p.code}-${p.updatedAt}`,
       tone: 'stage',
@@ -295,3 +295,10 @@ export async function loadClientPortalAggregate() {
 }
 
 export { fileKind, relTime };
+
+/** What a client sees when a project has no title yet: its number is more useful than "Untitled". */
+export function portalProjectName(p: { title?: string | null; code: string }): string {
+  const title = p.title?.trim();
+  // Some projects were saved with the literal placeholder as their title.
+  return title && !/^untitled( project)?$/i.test(title) ? title : `Project ${p.code.replace(/^PRJ-/, '')}`;
+}

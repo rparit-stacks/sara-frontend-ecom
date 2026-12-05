@@ -1,3 +1,5 @@
+import { useClientPortalAggregate } from '@/hooks/useClientPortalAggregate';
+import { portalProjectName } from '@/lib/clientPortalAggregate';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -499,6 +501,84 @@ function toMockMessage(m: ChatMessageLike): MockMessage {
     replyCount: m.replyCount || undefined,
     reactions: m.reactions,
   };
+}
+
+/** The workspace home list, laid out like a messenger: avatar, name, last update, time, unread. */
+function ChatList({ projects, generalUnread, generalActive, onGeneral, onThreads, onProject, onTag }: {
+  projects: ManufacturingProjectDto[];
+  generalUnread?: number;
+  generalActive: boolean;
+  onGeneral: () => void;
+  onThreads: () => void;
+  onProject: (id: number) => void;
+  onTag: (e: React.MouseEvent, code: string, tag?: ManufacturingProjectDto['clientTag']) => void;
+}) {
+  const [q, setQ] = useState('');
+  const { activities, threads } = useClientPortalAggregate();
+  const latest = (code: string) => activities.find((a) => a.projectCode === code);
+  const shown = projects
+    .filter((p) => `${portalProjectName(p)} ${p.code}`.toLowerCase().includes(q.trim().toLowerCase()))
+    .sort((a, b) => (latest(b.code)?.sortAt ?? 0) - (latest(a.code)?.sortAt ?? 0));
+
+  const row = (opts: { key: string; initials: string; color: string; name: string; line: string; time?: string; unread?: number; active?: boolean; onClick: () => void; onContextMenu?: (e: React.MouseEvent) => void }) => (
+    <button
+      key={opts.key}
+      type="button"
+      onClick={opts.onClick}
+      onContextMenu={opts.onContextMenu}
+      className="w-full flex items-center gap-3 pl-3 text-left hover:bg-black/[0.04]"
+      style={opts.active ? { background: 'var(--p-surface-container)' } : undefined}
+    >
+      <span className="w-12 h-12 rounded-full flex items-center justify-center shrink-0 text-[14px] font-semibold text-white" style={{ background: opts.color }}>{opts.initials}</span>
+      <span className="flex-1 min-w-0 py-3 pr-3 border-b" style={{ borderColor: 'var(--p-outline-variant)' }}>
+        <span className="flex items-baseline justify-between gap-2">
+          <span className="text-[14px] font-semibold truncate">{opts.name}</span>
+          {opts.time && <span className="text-[11px] shrink-0" style={{ color: opts.unread ? 'var(--p-primary)' : 'var(--p-on-surface-variant)' }}>{opts.time}</span>}
+        </span>
+        <span className="flex items-center justify-between gap-2 mt-0.5">
+          <span className="text-[12.5px] truncate" style={{ color: 'var(--p-on-surface-variant)' }}>{opts.line}</span>
+          {!!opts.unread && <span className="min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold text-white flex items-center justify-center shrink-0" style={{ background: 'var(--p-primary)' }}>{opts.unread}</span>}
+        </span>
+      </span>
+    </button>
+  );
+
+  const COLORS = ['#00676a', '#924623', '#2d6d86', '#6b5b95', '#4d615f'];
+
+  return (
+    <>
+      <div className="px-3 pt-3 pb-2 shrink-0">
+        <div className="flex items-center justify-between mb-2">
+          <h2 className="text-[20px] font-bold">Chats</h2>
+          <button type="button" onClick={onThreads} title="Reply threads" className="p-1.5 rounded-full hover:bg-black/5">
+            <Sym name="forum" className="text-[20px]" style={{ color: 'var(--p-on-surface-variant)' }} />
+          </button>
+        </div>
+        <label className="h-9 rounded-full flex items-center gap-2 px-3" style={{ background: 'var(--p-surface-container)' }}>
+          <Sym name="search" className="text-[18px]" style={{ color: 'var(--p-on-surface-variant)' }} />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search chats" className="bg-transparent border-none outline-none focus:ring-0 text-[13px] w-full" />
+        </label>
+      </div>
+      <div className="flex-1 overflow-y-auto" style={{ background: 'var(--p-surface-container-lowest)' }}>
+        {!q && row({ key: 'general', initials: 'SS', color: '#00676a', name: 'Studio Sara team', line: 'General chat for all your projects', unread: generalUnread, active: generalActive, onClick: onGeneral })}
+        {shown.map((p) => {
+          const last = latest(p.code);
+          const name = portalProjectName(p);
+          return row({
+            key: p.code,
+            initials: name.startsWith('Project ') ? name.slice(-2) : name.slice(0, 2).toUpperCase(),
+            color: COLORS[p.id % COLORS.length],
+            name,
+            line: last?.body.replace(/^System:\s*/, '') || stageDef(p.currentStage).label,
+            time: last?.time,
+            unread: threads.filter((t) => t.projectCode === p.code && t.unread).length,
+            onClick: () => onProject(p.id),
+            onContextMenu: (e) => onTag(e, p.code, p.clientTag),
+          });
+        })}
+      </div>
+    </>
+  );
 }
 
 export default function ClientWorkspacePreview() {
@@ -1109,47 +1189,15 @@ export default function ClientWorkspacePreview() {
           style={{ ['--sidebar-w' as string]: `${sidebarWidth}px`, borderColor: 'var(--p-outline-variant)', background: 'var(--p-surface-container-low)' }}
         >
           {level.kind === 'home' && (
-            <>
-              <div className="h-14 px-4 flex items-center border-b shrink-0" style={{ borderColor: 'var(--p-outline-variant)' }}>
-                <h2 className="font-display text-[17px] font-bold">Studio Sara</h2>
-              </div>
-              <div className="flex-1 overflow-y-auto py-1">
-                <ListRow
-                  icon="forum"
-                  iconBg="rgba(0,103,106,0.12)"
-                  iconColor="var(--p-primary)"
-                  title="General Chat"
-                  subtitle="Talk to the Studio Sara team · all your projects"
-                  active={active.kind === 'general'}
-                  unread={unreadCount}
-                  onClick={() => selectPane({ kind: 'general' })}
-                  kindTag="chat"
-                  pinned
-                />
-                <ListRow
-                  icon="list_alt"
-                  title="General Chat Threads"
-                  subtitle="Reply-threads in the General Chat"
-                  active={active.kind === 'threadsGeneral'}
-                  onClick={() => selectPane({ kind: 'threadsGeneral' })}
-                />
-                <SectionLabel>Your Projects · {myProjects.length}</SectionLabel>
-                {myProjects.map((p) => (
-                  <ListRow
-                    key={p.id}
-                    icon="folder_open"
-                    title={p.title || p.code}
-                    subtitle={`${p.code} · ${stageDef(p.currentStage).label}`}
-                    tag={p.clientTag}
-                    onClick={() => openProject(p.id)}
-                    onContextMenu={(e) => openProjectTagMenu(e, p.code, p.clientTag)}
-                    onDoubleClick={(e) => openProjectTagMenu(e, p.code, p.clientTag)}
-                    kindTag="project"
-                    trailing={<Sym name="chevron_right" className="text-[18px] shrink-0" style={{ color: 'var(--p-on-surface-variant)' }} />}
-                  />
-                ))}
-              </div>
-            </>
+            <ChatList
+              projects={myProjects}
+              generalUnread={unreadCount}
+              generalActive={active.kind === 'general'}
+              onGeneral={() => selectPane({ kind: 'general' })}
+              onThreads={() => selectPane({ kind: 'threadsGeneral' })}
+              onProject={openProject}
+              onTag={openProjectTagMenu}
+            />
           )}
 
           {level.kind === 'project' && project && (
