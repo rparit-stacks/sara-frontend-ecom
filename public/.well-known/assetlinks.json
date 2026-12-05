@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.studiosara.app",
+      "sha256_cert_fingerprints": [
+        "B1:08:A6:8A:7C:F8:7E:2C:4B:01:33:15:B6:7C:F0:4D:2B:1F:ED:31:11:A7:60:BF:80:12:32:7F:28:C4:34:A1",
+        "DD:27:24:47:70:30:A5:CE:AC:CB:5E:A5:5D:A6:6C:12:30:A4:1B:62:04:28:77:32:11:D9:76:34:87:7B:EF:71"
+      ]
+    }
+  }
+]
