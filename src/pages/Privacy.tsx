@@ -35,6 +35,20 @@ const Privacy = () => {
               </div>
 
               <div>
+                <h2 className="font-cursive text-3xl mb-4">Our Mobile App</h2>
+                <p className="text-muted-foreground">
+                  The Studio Sara app collects your name, email address, phone number, delivery address, account ID and order history. If you choose to use these features, it also collects the messages you send to our studio or assistant, and the photos, videos, voice recordings and files you upload. We ask for camera, microphone and photo access only for these features. If notifications are on, we store a device token so that we can send them. The app does not collect your location.
+                </p>
+              </div>
+
+              <div>
+                <h2 className="font-cursive text-3xl mb-4">Sign-in, Payments and AI Assistance</h2>
+                <p className="text-muted-foreground">
+                  You can sign in with a one-time code or with Google. Payments are handled by Razorpay, which receives the payment details you enter at checkout. Messages you send to our AI assistant are processed by an AI provider (Google Gemini) to write the reply. Push notifications are delivered through Google. These providers process data to deliver their service to us. Data sent between the app and our servers is encrypted in transit.
+                </p>
+              </div>
+
+              <div>
                 <h2 className="font-cursive text-3xl mb-4">How We Use Your Information</h2>
                 <p className="text-muted-foreground">
                   We use your information to process orders, communicate with you about your orders, send you updates about our products and services, improve our website and services, and comply with legal obligations.
@@ -79,7 +93,7 @@ const Privacy = () => {
               <div>
                 <h2 className="font-cursive text-3xl mb-4">Contact Us</h2>
                 <p className="text-muted-foreground">
-                  For privacy concerns or questions about this policy, email us at <a href="mailto:noreply@studiosara.in" className="text-primary hover:underline">noreply@studiosara.in</a> or use our <a href="/contact" className="text-primary hover:underline">contact page</a>. To have your data deleted, see <a href="/data-deletion" className="text-primary hover:underline">how to delete your data</a>.
+                  For privacy concerns or questions about this policy, email us at <a href="mailto:hello@studiosara.in" className="text-primary hover:underline">hello@studiosara.in</a> or use our <a href="/contact" className="text-primary hover:underline">contact page</a>. To have your data deleted, see <a href="/data-deletion" className="text-primary hover:underline">how to delete your data</a>.
                 </p>
               </div>
             </div>

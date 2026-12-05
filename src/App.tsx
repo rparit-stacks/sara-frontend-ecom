@@ -249,6 +249,7 @@ const App = () =>
           <Route path="/chat" element={<ChatOnWhatsApp />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/data-deletion" element={<DataDeletion />} />
+          <Route path="/delete-account" element={<DataDeletion />} />
           <Route path="/shipping" element={<Shipping />} />
           <Route path="/customize" element={<Customize />} />
           <Route path="/custom-design" element={<CustomDesign />} />
